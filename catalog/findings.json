@@ -1,0 +1,407 @@
+{
+  "schema": "findings-catalog/1",
+  "updated_at": "2026-10-06T00:00:00Z",
+  "note": "Canonical finding catalog for Trouble Pig. Every finding_type in the oracle must have an entry here before it ships. Add new types at the bottom; never reuse an id.",
+  "findings": [
+    {
+      "finding_type": "appended_payload_pattern",
+      "headline": "A payload pattern is appended past the end of this file",
+      "description": "Multiple corroborating signals — trailing data, an embedded signature, and high entropy — appear together. This combination is consistent with a file that has been modified to carry a hidden payload.",
+      "severity": "high",
+      "confidence": "high",
+      "analyzer": "correlation",
+      "recommendation": "Carve the trailing bytes and any signature hits; analyse each carved region in isolation.",
+      "doc_anchor": "appended-payload"
+    },
+    {
+      "finding_type": "base64_block",
+      "headline": "A large base64-encoded block is embedded in this file",
+      "description": "A base64 block long enough to contain a meaningful payload was found. Base64 is a common encoding layer for smuggled content because it survives text-safe transmission channels.",
+      "severity": "medium",
+      "confidence": "high",
+      "analyzer": "embedded_content",
+      "recommendation": "Decode the block and identify what it contains before opening or executing.",
+      "doc_anchor": "base64-block"
+    },
+    {
+      "finding_type": "baseline_match",
+      "headline": "This file matches the supplied reference hash",
+      "description": "The file's hash is byte-for-byte identical to the provided baseline. This establishes equality with the reference — not authenticity. A match only means the bytes are the same; it does not mean the file is safe.",
+      "severity": "informational",
+      "confidence": "very_high",
+      "analyzer": "hashing",
+      "recommendation": "Use the match to confirm provenance only if you trust the reference source.",
+      "doc_anchor": "baseline-match"
+    },
+    {
+      "finding_type": "baseline_mismatch",
+      "headline": "This file does not match the supplied reference hash",
+      "description": "The file's hash differs from the provided baseline. The file has changed since the reference was recorded, or a different file was supplied.",
+      "severity": "informational",
+      "confidence": "very_high",
+      "analyzer": "hashing",
+      "recommendation": "Investigate the divergence; assume the file has been modified unless the change is expected.",
+      "doc_anchor": "baseline-mismatch"
+    },
+    {
+      "finding_type": "bmp_anomaly",
+      "headline": "This BMP-encoded icon member has a structural anomaly",
+      "description": "A BMP/DIB resource inside the ICO container has a header field that violates the spec or is inconsistent with the declared dimensions.",
+      "severity": "low",
+      "confidence": "high",
+      "analyzer": "metadata",
+      "recommendation": "Inspect the raw BMP header bytes at the reported offset.",
+      "doc_anchor": "bmp-anomaly"
+    },
+    {
+      "finding_type": "channel_entropy_asymmetry",
+      "headline": "One colour channel has significantly higher entropy than the others",
+      "description": "The R, G, B, or A channels of this image have markedly different Shannon entropy values. A single channel with elevated entropy is a classic sign of LSB steganography — random payload bits raise the channel's entropy while the others stay natural.",
+      "severity": "low",
+      "confidence": "low",
+      "analyzer": "steganography",
+      "recommendation": "Run an LSB extraction pass on the highest-entropy channel and inspect the recovered bit stream.",
+      "doc_anchor": "channel-entropy-asymmetry"
+    },
+    {
+      "finding_type": "decode_failure",
+      "headline": "This image resource could not be decoded",
+      "description": "The embedded image data could not be decoded by the image library. The bytes are either corrupt, use an unsupported encoding, or are not an image at all despite the container declaring them as one.",
+      "severity": "high",
+      "confidence": "high",
+      "analyzer": "image_analysis",
+      "recommendation": "Carve the raw resource bytes and identify the true format using magic bytes.",
+      "doc_anchor": "decode-failure"
+    },
+    {
+      "finding_type": "dimension_mismatch",
+      "headline": "The icon directory claims different dimensions than the image itself",
+      "description": "The ICO directory entry declares one width and height, but the embedded image header reports different values. This mismatch is sometimes benign (a quirk of old encoders) but can also indicate deliberate manipulation.",
+      "severity": "high",
+      "confidence": "high",
+      "analyzer": "image_analysis",
+      "recommendation": "Compare the directory entry dimensions with the embedded image header at the reported offset.",
+      "doc_anchor": "dimension-mismatch"
+    },
+    {
+      "finding_type": "dropper_pattern",
+      "headline": "Multiple script and download indicators suggest a dropper",
+      "description": "Script fragments, URLs, and encoded content appear together in a single file. This combination matches the pattern of a dropper or loader — a file whose purpose is to fetch and execute further payloads.",
+      "severity": "high",
+      "confidence": "medium",
+      "analyzer": "correlation",
+      "recommendation": "Extract and examine each component — script, URL, and encoded block — in an isolated environment.",
+      "doc_anchor": "dropper-pattern"
+    },
+    {
+      "finding_type": "duplicate_resource_bytes",
+      "headline": "Two resources in this container are byte-for-byte identical",
+      "description": "The ICO directory declares two entries whose raw data is identical. This can waste space or conceal the fact that one entry's dimensions differ from the actual image, making the file look normal while misdeclaring one member.",
+      "severity": "high",
+      "confidence": "very_high",
+      "analyzer": "correlation",
+      "recommendation": "Inspect both directory entries; check whether the declared dimensions match.",
+      "doc_anchor": "duplicate-resource-bytes"
+    },
+    {
+      "finding_type": "embedded_signature",
+      "headline": "A file signature for another format was found inside this file",
+      "description": "Magic bytes for a known format (PE, ZIP, ELF, PDF, etc.) were found at an offset other than the file's start. The file may contain an embedded object, appended payload, or polyglot structure.",
+      "severity": "medium",
+      "confidence": "medium",
+      "analyzer": "signatures",
+      "recommendation": "Carve the bytes from the reported offset and analyse the embedded object in isolation.",
+      "doc_anchor": "embedded-signature"
+    },
+    {
+      "finding_type": "extension_mismatch",
+      "headline": "This file's extension does not match its actual format",
+      "description": "The file extension implies one format but the magic bytes identify another. Relying on the extension to decide how to process this file would be wrong.",
+      "severity": "medium",
+      "confidence": "high",
+      "analyzer": "identification",
+      "recommendation": "Use the detected format, not the extension, for all further analysis and handling.",
+      "doc_anchor": "extension-mismatch"
+    },
+    {
+      "finding_type": "extreme_aspect_ratio",
+      "headline": "This icon has an unusual aspect ratio",
+      "description": "The width-to-height ratio of this resource is far outside the range expected for an icon. Extreme aspect ratios can be used to create oversized raster buffers that exceed declared pixel counts.",
+      "severity": "medium",
+      "confidence": "medium",
+      "analyzer": "image_analysis",
+      "recommendation": "Inspect the declared and actual dimensions; check for over-allocated row buffers.",
+      "doc_anchor": "extreme-aspect-ratio"
+    },
+    {
+      "finding_type": "hash_ioc_match",
+      "headline": "This file matches a known-bad hash indicator",
+      "description": "The file's hash appears in the supplied IOC (Indicator of Compromise) list. The hash was previously associated with a known malicious artifact.",
+      "severity": "critical",
+      "confidence": "very_high",
+      "analyzer": "indicators",
+      "recommendation": "Quarantine and escalate per your incident response policy.",
+      "doc_anchor": "hash-ioc-match"
+    },
+    {
+      "finding_type": "high_entropy_region",
+      "headline": "A region of unusually high entropy was found inside this file",
+      "description": "A windowed entropy scan found a section of the file with entropy near the theoretical maximum. High-entropy regions inside an otherwise structured file often contain compressed, encrypted, or randomly-generated data.",
+      "severity": "medium",
+      "confidence": "low",
+      "analyzer": "entropy",
+      "recommendation": "Examine the bytes at the reported offset and correlate with any signature or string hits nearby.",
+      "doc_anchor": "high-entropy-region"
+    },
+    {
+      "finding_type": "ico_anomaly",
+      "headline": "The ICO container has a structural problem",
+      "description": "The ICO parser flagged a structural inconsistency — an out-of-bounds offset, an impossible count, an invalid field, or a truncated structure. The file may be corrupt or deliberately malformed.",
+      "severity": "medium",
+      "confidence": "high",
+      "analyzer": "parser",
+      "recommendation": "Inspect the raw header bytes at offset 0 and each directory entry.",
+      "doc_anchor": "ico-anomaly"
+    },
+    {
+      "finding_type": "lsb_plane_asymmetry",
+      "headline": "The LSB planes of this image's colour channels are unbalanced",
+      "description": "The least-significant bits of one colour channel have a different statistical distribution from the others. This asymmetry is a heuristic indicator of LSB steganography in the asymmetric channel.",
+      "severity": "medium",
+      "confidence": "medium",
+      "analyzer": "steganography",
+      "recommendation": "Extract the LSB plane of the highest-asymmetry channel and inspect the bit stream for a sync header or structured payload.",
+      "doc_anchor": "lsb-plane-asymmetry"
+    },
+    {
+      "finding_type": "lsb_uniformity",
+      "headline": "The LSB plane of this image is suspiciously uniform",
+      "description": "The least-significant bits of a colour channel are too evenly balanced — closer to a 50/50 split than natural image data would produce. Perfect balance across a large sample is the statistical fingerprint of randomly-injected payload bits.",
+      "severity": "low",
+      "confidence": "low",
+      "analyzer": "steganography",
+      "recommendation": "Run an LSB extraction pass and check for a sync header (e.g. MF47) at the start of the bit stream.",
+      "doc_anchor": "lsb-uniformity"
+    },
+    {
+      "finding_type": "no_standard_favicon_size",
+      "headline": "This icon does not include any standard favicon size",
+      "description": "None of the icon's frames match the sizes that browsers request (16×16, 32×32, 48×48, 64×64). An icon with no standard sizes may be non-functional as a favicon, which is unusual for a file served from a web server.",
+      "severity": "low",
+      "confidence": "high",
+      "analyzer": "image_analysis",
+      "recommendation": "Check the declared dimensions against browser expectations; consider whether this file is actually meant to be used as a favicon.",
+      "doc_anchor": "no-standard-favicon-size"
+    },
+    {
+      "finding_type": "palette_near_duplicates",
+      "headline": "This image's colour palette has entries that are almost identical",
+      "description": "Two or more palette entries differ by only one or two colour values. Near-duplicate palette entries are a known steganographic technique: the encoder uses visually indistinguishable colours to encode payload bits in the palette index stream.",
+      "severity": "medium",
+      "confidence": "medium",
+      "analyzer": "steganography",
+      "recommendation": "Extract the palette, group entries by visual distance, and inspect the raster index stream for a payload pattern.",
+      "doc_anchor": "palette-near-duplicates"
+    },
+    {
+      "finding_type": "parse_error",
+      "headline": "The parser encountered an error processing this file",
+      "description": "The file could not be fully parsed. This may indicate corruption, an unsupported variant of the format, or deliberate malformation to confuse analysis tools.",
+      "severity": "medium",
+      "confidence": "high",
+      "analyzer": "parser",
+      "recommendation": "Inspect the raw bytes at the reported offset; try an alternative parser.",
+      "doc_anchor": "parse-error"
+    },
+    {
+      "finding_type": "png_ancillary_chunk",
+      "headline": "This PNG contains an ancillary metadata chunk",
+      "description": "A non-essential PNG chunk (tEXt, iTXt, zTXt, iCCP, etc.) was found. These chunks carry metadata and are often stripped by image pipelines. Their presence in a favicon is worth noting.",
+      "severity": "informational",
+      "confidence": "very_high",
+      "analyzer": "metadata",
+      "recommendation": "Read the chunk content; check for URLs, scripts, or unusually large payloads.",
+      "doc_anchor": "png-ancillary-chunk"
+    },
+    {
+      "finding_type": "png_bad_crc",
+      "headline": "A PNG chunk has a corrupted checksum",
+      "description": "The stored CRC for a PNG chunk does not match the computed value. The chunk data has been modified after the file was created, either through corruption or deliberate tampering.",
+      "severity": "informational",
+      "confidence": "very_high",
+      "analyzer": "metadata",
+      "recommendation": "Identify which chunk has the bad CRC and inspect its data; a corrupt IHDR is especially significant.",
+      "doc_anchor": "png-bad-crc"
+    },
+    {
+      "finding_type": "png_text_chunk_suspicious",
+      "headline": "A PNG text chunk contains suspicious content",
+      "description": "A tEXt, iTXt, or zTXt chunk contains a URL, script fragment, base64 block, or other content that has no legitimate place in image metadata.",
+      "severity": "medium",
+      "confidence": "very_high",
+      "analyzer": "metadata",
+      "recommendation": "Extract the chunk value and treat it as potentially executable content.",
+      "doc_anchor": "png-text-chunk-suspicious"
+    },
+    {
+      "finding_type": "polyglot_pattern",
+      "headline": "This file appears to be valid in more than one format simultaneously",
+      "description": "The file has a valid structure for one format but also contains magic bytes or structural markers for another. Polyglot files exploit format parsers to appear safe to one tool while delivering a payload to another.",
+      "severity": "high",
+      "confidence": "high",
+      "analyzer": "correlation",
+      "recommendation": "Carve and analyse each format region separately; do not trust either parser in isolation.",
+      "doc_anchor": "polyglot-pattern"
+    },
+    {
+      "finding_type": "resource_high_entropy",
+      "headline": "An image resource has unusually high entropy",
+      "description": "The Shannon entropy of a resource's raw bytes is higher than expected for the declared image type and bit depth. Compressed PNG data is naturally high-entropy; raw BMP data should not be.",
+      "severity": "medium",
+      "confidence": "medium",
+      "analyzer": "entropy",
+      "recommendation": "Check whether the encoding matches the declared format; inspect for embedded compressed or encrypted content.",
+      "doc_anchor": "resource-high-entropy"
+    },
+    {
+      "finding_type": "script_fragment",
+      "headline": "A script or code fragment is embedded in this file",
+      "description": "Bytes matching a scripting construct — JavaScript, PowerShell, shell, VBScript, Python, or an HTML script tag — were found inside the file. Executable code has no legitimate place in an icon.",
+      "severity": "high",
+      "confidence": "high",
+      "analyzer": "embedded_content",
+      "recommendation": "Extract the script and examine it in an isolated sandbox; treat the file as a potential dropper.",
+      "doc_anchor": "script-fragment"
+    },
+    {
+      "finding_type": "sparse_alpha",
+      "headline": "This image's alpha channel is mostly transparent with isolated opaque regions",
+      "description": "The alpha channel is almost entirely zero (fully transparent) but contains a small number of non-zero pixels. Sparse alpha channels with patterned non-zero values are a classic place to hide data because renderers ignore fully-transparent pixels.",
+      "severity": "low",
+      "confidence": "medium",
+      "analyzer": "steganography",
+      "recommendation": "Extract the alpha channel as a separate plane and inspect non-zero pixels for a payload pattern.",
+      "doc_anchor": "sparse-alpha"
+    },
+    {
+      "finding_type": "stego_pattern",
+      "headline": "Steganographic indicators co-occur with near-duplicate resources",
+      "description": "A resource that is visually identical to another but differs at the byte level is accompanied by steganographic heuristic signals. This combination is consistent with LSB data hiding.",
+      "severity": "medium",
+      "confidence": "medium",
+      "analyzer": "correlation",
+      "recommendation": "Extract the LSB planes from both resources and compare them; look for a sync header.",
+      "doc_anchor": "stego-pattern"
+    },
+    {
+      "finding_type": "string_ioc_match",
+      "headline": "A known-bad string indicator was found in this file",
+      "description": "A string from the supplied IOC list was found in the file's byte content. The string was previously associated with malicious activity.",
+      "severity": "high",
+      "confidence": "high",
+      "analyzer": "indicators",
+      "recommendation": "Quarantine and escalate per your incident response policy.",
+      "doc_anchor": "string-ioc-match"
+    },
+    {
+      "finding_type": "tamper_pattern",
+      "headline": "Multiple indicators suggest this file has been modified",
+      "description": "Several tamper signals appear together: mismatched hashes, structural anomalies, and appended or modified content. The file does not appear to be in its original state.",
+      "severity": "high",
+      "confidence": "high",
+      "analyzer": "correlation",
+      "recommendation": "Compare against the original source; treat any embedded content as untrusted.",
+      "doc_anchor": "tamper-pattern"
+    },
+    {
+      "finding_type": "trailing_high_entropy",
+      "headline": "High-entropy data is appended past the end of this file's declared structure",
+      "description": "Bytes beyond the last declared resource boundary have entropy near the theoretical maximum. This is consistent with an encrypted or compressed payload that was appended after the icon was created.",
+      "severity": "high",
+      "confidence": "medium",
+      "analyzer": "entropy",
+      "recommendation": "Carve the trailing bytes and analyse them independently; check for a known archive or encryption header.",
+      "doc_anchor": "trailing-high-entropy"
+    },
+    {
+      "finding_type": "unrecognized_magic_for_icon_extension",
+      "headline": "This file has an icon extension but does not contain icon data",
+      "description": "The file is named as an ICO or CUR but the magic bytes identify a completely different format, or no recognisable format at all. The file is misrepresenting itself.",
+      "severity": "medium",
+      "confidence": "high",
+      "analyzer": "identification",
+      "recommendation": "Do not open or render this file with icon tooling; identify the true format from the magic bytes and analyse accordingly.",
+      "doc_anchor": "unrecognized-magic"
+    },
+    {
+      "finding_type": "unusual_dimensions",
+      "headline": "This icon's dimensions are outside the normal range",
+      "description": "The declared or actual dimensions of a resource are unusual for a favicon — either very small, very large, or non-square in a context where square icons are expected.",
+      "severity": "low",
+      "confidence": "high",
+      "analyzer": "image_analysis",
+      "recommendation": "Verify that the dimensions are intentional; check for over-allocated row buffers at the reported size.",
+      "doc_anchor": "unusual-dimensions"
+    },
+    {
+      "finding_type": "uuencoded_block",
+      "headline": "A UUencoded block is embedded in this file",
+      "description": "UUencoding is an archaic encoding format rarely seen in legitimate files today. Its presence suggests data that was encoded for transport and embedded in the file.",
+      "severity": "high",
+      "confidence": "high",
+      "analyzer": "embedded_content",
+      "recommendation": "Decode the block and identify what it contains before opening or executing.",
+      "doc_anchor": "uuencoded-block"
+    },
+    {
+      "finding_type": "visual_duplicate",
+      "headline": "Two resources in this container are visually identical",
+      "description": "Two frames decode to the same pixel data after normalisation, but their raw bytes differ. The byte-level difference may be incidental (different encoders) or intentional (LSB payload injected into one copy).",
+      "severity": "low",
+      "confidence": "medium",
+      "analyzer": "image_analysis",
+      "recommendation": "Compare the raw bytes of both resources; run LSB analysis on each.",
+      "doc_anchor": "visual-duplicate"
+    },
+    {
+      "finding_type": "visually_identical_bytes_differ",
+      "headline": "Two resources look the same but have different bytes",
+      "description": "The perceived hash (re-encoded pixel data) of two resources matches, but their raw hashes differ. The byte-level difference is invisible to the eye but present in the file — a sign of steganographic modification.",
+      "severity": "low",
+      "confidence": "very_high",
+      "analyzer": "correlation",
+      "recommendation": "Inspect the differing bytes directly; run LSB analysis on the divergent resource.",
+      "doc_anchor": "visually-identical-bytes-differ"
+    },
+    {
+      "finding_type": "yara_match",
+      "headline": "A YARA rule matched content in this file",
+      "description": "One or more YARA rules fired on this file. YARA rules encode known-bad patterns; a match indicates that the file contains bytes or strings previously associated with the matched rule.",
+      "severity": "high",
+      "confidence": "very_high",
+      "analyzer": "indicators",
+      "recommendation": "Review the matched rule's metadata and strings; escalate per your incident response policy.",
+      "doc_anchor": "yara-match"
+    },
+    {
+      "finding_type": "yara_error",
+      "headline": "A YARA rule failed to compile or scan",
+      "description": "One or more YARA rules produced an error during compilation or scanning. The rule may be malformed, or the file content triggered an edge case in the YARA engine.",
+      "severity": "informational",
+      "confidence": "very_high",
+      "analyzer": "indicators",
+      "recommendation": "Fix the failing rule; do not treat the absence of a match as a clean result.",
+      "doc_anchor": "yara-error"
+    },
+    {
+      "finding_type": "yara_unavailable",
+      "headline": "YARA scanning was skipped because yara-python is not installed",
+      "description": "The YARA scanner was configured but the yara-python package is not available in this environment. The file was not scanned against YARA rules.",
+      "severity": "informational",
+      "confidence": "very_high",
+      "analyzer": "indicators",
+      "recommendation": "Install yara-python and re-run the analysis if YARA coverage is required.",
+      "doc_anchor": "yara-unavailable"
+    }
+  ]
+}

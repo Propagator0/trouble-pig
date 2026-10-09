@@ -1,0 +1,599 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/hraesnari/trouble-pig/blob/main/schema/sigil-1.json",
+  "title": "TroublePig ForensicReport",
+  "description": "sigil/1 — canonical output schema for every Trouble Pig surface. All surfaces emit exactly this. Differences allowed only inside 'environment'.",
+  "version": "1.0.0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "report_id",
+    "environment",
+    "source",
+    "started_at",
+    "finished_at",
+    "file_identity",
+    "container",
+    "resources",
+    "hashes",
+    "findings",
+    "signature_hits",
+    "strings_summary",
+    "entropy",
+    "metadata",
+    "steganography",
+    "image_analysis",
+    "indicators",
+    "risk_assessment",
+    "correlation_notes",
+    "config",
+    "errors"
+  ],
+  "additionalProperties": false,
+  "properties": {
+
+    "schema_version": {
+      "type": "string",
+      "const": "sigil/1",
+      "description": "Schema version identifier. Always 'sigil/1' for this version."
+    },
+
+    "report_id": {
+      "type": "string",
+      "description": "Stable UUID4 hex identifier for this report. 12-character prefix acceptable."
+    },
+
+    "environment": {
+      "type": "object",
+      "description": "Surface-specific context. The ONLY block where surfaces are allowed to differ.",
+      "required": ["surface", "engine_version"],
+      "additionalProperties": false,
+      "properties": {
+        "surface": {
+          "type": "string",
+          "enum": ["python-oracle", "cli", "gtk-flatpak", "web-worker"],
+          "description": "Which surface produced this report."
+        },
+        "engine_version": {
+          "type": "string",
+          "description": "Semver of the engine or oracle that ran the analysis."
+        },
+        "engine_build": {
+          "type": ["string", "null"],
+          "description": "Git SHA or build identifier."
+        },
+        "runtime": {
+          "type": ["string", "null"],
+          "description": "e.g. 'cpython 3.12.4' or 'chromium 141 worker'."
+        }
+      }
+    },
+
+    "source": {
+      "type": "string",
+      "description": "Absolute path or URL of the analysed file."
+    },
+
+    "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC with Z suffix. e.g. '2026-10-06T13:47:00Z'."
+    },
+
+    "finished_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC with Z suffix."
+    },
+
+    "file_identity": {
+      "type": "object",
+      "description": "What the file claims to be vs what it actually is.",
+      "required": ["filename", "size", "detected_format", "declared_extension", "mime_by_extension", "mime_by_magic", "is_polyglot_suspect"],
+      "additionalProperties": false,
+      "properties": {
+        "filename": { "type": "string" },
+        "size": { "type": "integer", "minimum": 0 },
+        "detected_format": {
+          "type": "string",
+          "enum": ["ico", "cur", "png", "svg", "webmanifest", "browserconfig", "webp", "gif", "tls_cert", "apple_touch", "npm_package", "unknown"]
+        },
+        "declared_extension": { "type": ["string", "null"] },
+        "mime_by_extension": { "type": ["string", "null"] },
+        "mime_by_magic": { "type": ["string", "null"] },
+        "is_polyglot_suspect": { "type": "boolean" },
+        "sniff_confidence": {
+          "type": "string",
+          "enum": ["high", "medium", "low", "none"]
+        }
+      }
+    },
+
+    "container": {
+      "type": "object",
+      "description": "ICO/CUR container structure. 'detected: false' when the file is not a container format.",
+      "required": ["detected"],
+      "additionalProperties": false,
+      "properties": {
+        "detected": { "type": "boolean" },
+        "kind": { "type": ["string", "null"], "enum": ["ico", "cur", null] },
+        "header": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "reserved": { "type": "integer" },
+            "type": { "type": "integer" },
+            "count": { "type": "integer" }
+          }
+        },
+        "anomalies": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Human-readable structural anomaly strings from the parser."
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "description": "List of [start, end] byte ranges that are gaps between declared resources."
+        },
+        "overlaps": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "description": "List of [start, end] byte ranges where resource declarations overlap."
+        },
+        "trailing_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Bytes beyond the last declared resource end. 0 = none."
+        },
+        "truncated": {
+          "type": "boolean",
+          "description": "True if the directory declares entries that cannot be read before EOF."
+        }
+      }
+    },
+
+    "resources": {
+      "type": "array",
+      "description": "One entry per resource extracted from the container, or a single entry for non-container files.",
+      "items": { "$ref": "#/definitions/ResourceRecord" }
+    },
+
+    "hashes": {
+      "$ref": "#/definitions/HashSet",
+      "description": "File-level hashes. mmh3 values are always present for ICO/PNG/WebP."
+    },
+
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/Finding" },
+      "description": "All findings from all analyzers, in pipeline order."
+    },
+
+    "signature_hits": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/MagicHit" },
+      "description": "Magic-byte signature hits found by recursive scanning."
+    },
+
+    "strings_summary": {
+      "type": "object",
+      "description": "Output of the strings analyzer.",
+      "additionalProperties": false,
+      "properties": {
+        "total_strings": { "type": "integer" },
+        "categories": {
+          "type": "object",
+          "description": "Count per category: urls, domains, ips, emails, paths, registry_keys, powershell, shell, javascript, base64, hex, suspicious_keywords.",
+          "additionalProperties": { "type": "integer" }
+        },
+        "top_strings": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/StringHit" },
+          "description": "Up to 20 highest-interest strings with offsets."
+        }
+      }
+    },
+
+    "entropy": {
+      "type": "object",
+      "description": "Entropy analysis results.",
+      "additionalProperties": false,
+      "properties": {
+        "file_entropy": { "type": "number", "description": "Shannon entropy of the whole file, bits/byte." },
+        "peak_window": { "type": "number" },
+        "mean_window": { "type": "number" },
+        "window_size": { "type": "integer" },
+        "hotspots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["offset", "bits_per_byte"],
+            "additionalProperties": false,
+            "properties": {
+              "offset": { "type": "integer" },
+              "bits_per_byte": { "type": "number" }
+            }
+          }
+        },
+        "per_resource": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["index", "entropy"],
+            "additionalProperties": false,
+            "properties": {
+              "index": { "type": "integer" },
+              "kind": { "type": "string" },
+              "offset": { "type": "integer" },
+              "length": { "type": "integer" },
+              "entropy": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+
+    "metadata": {
+      "type": "object",
+      "description": "Format-specific metadata: PNG text chunks, EXIF, BMP header fields, etc.",
+      "additionalProperties": true
+    },
+
+    "steganography": {
+      "type": "object",
+      "description": "Steganographic heuristic results.",
+      "additionalProperties": false,
+      "properties": {
+        "per_resource": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["index"],
+            "properties": {
+              "index": { "type": "integer" },
+              "lsb_alpha_chi2": { "type": ["number", "null"] },
+              "lsb_red_chi2": { "type": ["number", "null"] },
+              "lsb_green_chi2": { "type": ["number", "null"] },
+              "lsb_blue_chi2": { "type": ["number", "null"] },
+              "channel_entropy_asymmetry": { "type": ["number", "null"] },
+              "palette_near_duplicate_count": { "type": ["integer", "null"] },
+              "sparse_alpha_detected": { "type": ["boolean", "null"] },
+              "lsb_plane": { "$ref": "#/definitions/LsbPlane" }
+            },
+            "additionalProperties": true
+          }
+        },
+        "note": { "type": ["string", "null"] }
+      }
+    },
+
+    "image_analysis": {
+      "type": "object",
+      "description": "Decoded image properties per resource.",
+      "additionalProperties": false,
+      "properties": {
+        "per_resource": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["index"],
+            "properties": {
+              "index": { "type": "integer" },
+              "decoded_width": { "type": ["integer", "null"] },
+              "decoded_height": { "type": ["integer", "null"] },
+              "mode": { "type": ["string", "null"] },
+              "has_transparency": { "type": ["boolean", "null"] },
+              "is_standard_favicon_size": { "type": ["boolean", "null"] },
+              "decode_error": { "type": ["string", "null"] }
+            },
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+
+    "indicators": {
+      "type": "object",
+      "description": "IOC and YARA indicator matching results.",
+      "additionalProperties": false,
+      "properties": {
+        "hash_ioc_checked": { "type": "boolean" },
+        "string_ioc_checked": { "type": "boolean" },
+        "yara_checked": { "type": "boolean" },
+        "yara_available": { "type": "boolean" },
+        "hash_matches": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "string_matches": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "yara_matches": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+
+    "risk_assessment": {
+      "type": "object",
+      "description": "Aggregated risk score and verdict.",
+      "required": ["overall_severity", "weighted_score", "confidence_weighted_score", "total_findings", "narrative"],
+      "additionalProperties": false,
+      "properties": {
+        "overall_severity": {
+          "type": "string",
+          "enum": ["Informational", "Low", "Medium", "High", "Critical"]
+        },
+        "weighted_score": {
+          "type": "number",
+          "description": "Raw weighted sum: Info=1, Low=4, Medium=9, High=20, Critical=50."
+        },
+        "confidence_weighted_score": {
+          "type": "number",
+          "description": "Weighted score multiplied by per-finding confidence factor. Rounded to 4 decimal places."
+        },
+        "findings_by_severity": {
+          "type": "object",
+          "additionalProperties": { "type": "integer" }
+        },
+        "findings_by_analyzer": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": { "type": "integer" }
+          }
+        },
+        "total_findings": { "type": "integer" },
+        "narrative": {
+          "type": "string",
+          "description": "Human-readable risk summary. Always ends with the mandatory caveat: hashes establish equality, not authenticity; absence of findings is not proof of safety."
+        }
+      }
+    },
+
+    "correlation_notes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Human-readable notes from the correlation stage about co-occurring signals."
+    },
+
+    "config": {
+      "type": "object",
+      "description": "Effective configuration snapshot used for this run. Required for reproducibility.",
+      "additionalProperties": true
+    },
+
+    "errors": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Errors encountered during analysis. Never silently swallowed. An error here means a stage did not complete; it does NOT mean the verdict is clean."
+    }
+  },
+
+  "definitions": {
+
+    "Severity": {
+      "type": "string",
+      "enum": ["Informational", "Low", "Medium", "High", "Critical"]
+    },
+
+    "Confidence": {
+      "type": "string",
+      "enum": ["None", "Low", "Medium", "High", "Very High"]
+    },
+
+    "DetectionLevel": {
+      "type": "string",
+      "enum": ["detected", "suspicious", "heuristic", "not_detected", "unknown"]
+    },
+
+    "Finding": {
+      "type": "object",
+      "required": [
+        "id",
+        "analyzer",
+        "finding_type",
+        "headline",
+        "description",
+        "severity",
+        "confidence",
+        "detection"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable 12-character hex identifier."
+        },
+        "analyzer": {
+          "type": "string",
+          "description": "Which analyzer produced this finding: container, hashing, identification, metadata, signatures, strings, entropy, image_analysis, steganography, indicators, correlation, risk."
+        },
+        "finding_type": {
+          "type": "string",
+          "description": "Machine-readable type key. Must have an entry in catalog/findings.json."
+        },
+        "headline": {
+          "type": "string",
+          "description": "Plain-English one-sentence summary. Pulled from catalog/findings.json. This is the string shown to the user first."
+        },
+        "description": {
+          "type": "string",
+          "description": "Analyst-facing explanation with concrete details for this specific instance."
+        },
+        "severity": { "$ref": "#/definitions/Severity" },
+        "confidence": { "$ref": "#/definitions/Confidence" },
+        "detection": { "$ref": "#/definitions/DetectionLevel" },
+        "offset": { "type": ["integer", "null"] },
+        "length": { "type": ["integer", "null"] },
+        "resource_index": { "type": ["integer", "null"] },
+        "evidence": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Human-readable evidence strings and hex snippets. Never raw bytes."
+        },
+        "extracted": {
+          "type": ["string", "null"],
+          "description": "Short extracted snippet, max 256 chars, truncated with '...' if longer."
+        },
+        "recommendation": {
+          "type": ["string", "null"],
+          "description": "Suggested analyst next step."
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+
+    "ResourceRecord": {
+      "type": "object",
+      "required": ["index", "kind", "offset", "length"],
+      "additionalProperties": false,
+      "properties": {
+        "index": { "type": "integer" },
+        "kind": {
+          "type": "string",
+          "enum": ["png", "bmp", "raw", "unknown"]
+        },
+        "offset": { "type": "integer" },
+        "length": { "type": "integer" },
+        "width": { "type": "integer", "default": 0 },
+        "height": { "type": "integer", "default": 0 },
+        "bit_depth": { "type": "integer", "default": 0 },
+        "color_count": { "type": "integer", "default": 0 },
+        "hotspot_x": { "type": "integer", "default": 0, "description": "CUR files only." },
+        "hotspot_y": { "type": "integer", "default": 0, "description": "CUR files only." },
+        "notes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "hashes": { "$ref": "#/definitions/HashSet" },
+        "perceived_hashes": {
+          "$ref": "#/definitions/HashSet",
+          "description": "Hashes of the decoded+re-encoded pixel data. Same perceived_sha256 = same image regardless of encoding."
+        },
+        "entropy": { "type": ["number", "null"] }
+      }
+    },
+
+    "HashSet": {
+      "type": "object",
+      "description": "Hash values for a file or resource. mmh3 fields only present for image types.",
+      "additionalProperties": false,
+      "properties": {
+        "md5": { "type": ["string", "null"] },
+        "sha1": { "type": ["string", "null"], "description": "Legacy. Cryptographically obsolete. Never used to assert authenticity." },
+        "sha256": { "type": ["string", "null"] },
+        "sha512": { "type": ["string", "null"] },
+        "mmh3_shodan_fofa": {
+          "type": ["integer", "null"],
+          "description": "MurmurHash3 x86 32-bit SIGNED over base64 with 76-char line wrapping and trailing newline (RFC-2045). Convention used by Shodan http.favicon.hash and FOFA icon_hash."
+        },
+        "mmh3_shodan_fofa_unsigned": {
+          "type": ["integer", "null"],
+          "description": "Unsigned 32-bit mirror of mmh3_shodan_fofa."
+        },
+        "mmh3_raw_signed": {
+          "type": ["integer", "null"],
+          "description": "MurmurHash3 x86 32-bit SIGNED over raw bytes."
+        },
+        "mmh3_raw_unsigned": {
+          "type": ["integer", "null"],
+          "description": "Unsigned 32-bit mirror of mmh3_raw_signed."
+        },
+        "crc32": { "type": ["integer", "null"] }
+      }
+    },
+
+    "MagicHit": {
+      "type": "object",
+      "required": ["name", "offset", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "description": "Human-readable signature name, e.g. 'ZIP local file header'." },
+        "offset": { "type": "integer" },
+        "length": { "type": ["integer", "null"] },
+        "confidence": { "$ref": "#/definitions/Confidence" },
+        "mime": { "type": ["string", "null"] },
+        "note": { "type": ["string", "null"] },
+        "hex_preview": {
+          "type": ["string", "null"],
+          "description": "First 16 bytes in '0000: XX XX ...' format."
+        }
+      }
+    },
+
+    "LsbPlane": {
+      "type": "object",
+      "required": ["plane", "w", "h", "bits"],
+      "additionalProperties": false,
+      "properties": {
+        "plane": {
+          "type": "string",
+          "enum": ["alpha", "red", "green", "blue"]
+        },
+        "w": { "type": "integer" },
+        "h": { "type": "integer" },
+        "bits": {
+          "type": "string",
+          "description": "Base64-packed LSB bit stream, MSB first."
+        }
+      }
+    },
+
+    "StringHit": {
+      "type": "object",
+      "required": ["value", "offset", "categories"],
+      "additionalProperties": false,
+      "properties": {
+        "value": { "type": "string", "description": "The extracted string, truncated to 256 chars." },
+        "offset": { "type": "integer" },
+        "length": { "type": "integer" },
+        "categories": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "e.g. ['url', 'base64', 'suspicious_keyword']"
+        },
+        "entropy": { "type": ["number", "null"] }
+      }
+    },
+
+    "Evidence": {
+      "description": "SHA-256 chained evidence record for the ledger.",
+      "type": "object",
+      "required": ["id", "at", "prev", "hash"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "at": { "type": "string", "format": "date-time" },
+        "source": { "type": ["string", "null"] },
+        "ua": { "type": ["string", "null"] },
+        "payload": { "type": ["object", "null"] },
+        "prev": {
+          "type": "string",
+          "description": "'GENESIS' for the first record; sha256 of the previous record otherwise."
+        },
+        "hash": {
+          "type": "string",
+          "description": "sha256(prev + canonical_json(record minus hash))."
+        }
+      }
+    }
+
+  }
+}
