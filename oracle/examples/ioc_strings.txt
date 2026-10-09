@@ -1,0 +1,7 @@
+# Sample string IOC list. One literal per line. "#" comments and blanks ignored.
+# Anchor with ^ (start) or $ (end) if you want positional anchoring.
+powershell -enc
+Invoke-Expression
+evil.example.com
+<HTML
+^MZ

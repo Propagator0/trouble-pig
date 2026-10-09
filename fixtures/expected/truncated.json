@@ -1,0 +1,486 @@
+{
+  "schema_version": "sigil/1",
+  "report_id": "__PARITY_IGNORE__",
+  "environment": "__PARITY_IGNORE__",
+  "source": "truncated.ico",
+  "started_at": "__PARITY_IGNORE__",
+  "finished_at": "__PARITY_IGNORE__",
+  "file_identity": {
+    "filename": "truncated.ico",
+    "size": 376,
+    "detected_format": "ico",
+    "declared_extension": ".ico",
+    "mime_by_extension": "image/x-icon",
+    "mime_by_magic": "image/x-icon",
+    "is_polyglot_suspect": false,
+    "sniff_confidence": "high"
+  },
+  "container": {
+    "detected": true,
+    "kind": "ico",
+    "header": {
+      "reserved": 0,
+      "type": 1,
+      "count": 3
+    },
+    "anomalies": [
+      "Out-of-bounds read while reading resource 0 (declared offset 0x16, size 0x428): need 0x16..0x43E, file is 0x178",
+      "Entry 0: declared size 0x428 exceeds EOF; recovered 354 bytes (truncated).",
+      "Out-of-bounds read while reading resource 1 (declared offset 0x200001, size 0x20): need 0x200001..0x200021, file is 0x178",
+      "Entry 1: offset 0x200001 is past EOF; resource is empty.",
+      "Gap of 22 bytes between resources at 0x0..0x16.",
+      "Gap of 2096067 bytes between resources at 0x43E..0x200001."
+    ],
+    "gaps": [
+      [
+        0,
+        22
+      ],
+      [
+        1086,
+        2097153
+      ]
+    ],
+    "overlaps": [],
+    "trailing_bytes": 0,
+    "truncated": true
+  },
+  "resources": [
+    {
+      "index": 0,
+      "kind": "bmp",
+      "offset": 22,
+      "length": 1064,
+      "width": 16,
+      "height": 16,
+      "bit_depth": 32,
+      "color_count": 0,
+      "hotspot": [
+        0,
+        0
+      ],
+      "hashes": {
+        "sha256": "99bba9f2fdaf2825395b0ffbcd1a5c2e923579122555b6849d81420f8d0cc29c",
+        "sha512": "7e4d40e3abf94ac8e46160635985a0522b010e512faac96deb97b24f2a99cd66140f8939185b7f85a1b3cef4a6b46e8a22cc4a189c04344f226312c57ecdcaf7",
+        "sha1": "38de1479c379c49973915c5bbe0624fd64247eac",
+        "md5": "6f3a2f4d4bdacd50b789420eb2379947"
+      },
+      "perceived_hashes": {},
+      "entropy": 4.704292324378074
+    },
+    {
+      "index": 1,
+      "kind": "unknown",
+      "offset": 2097153,
+      "length": 32,
+      "width": 40,
+      "height": 256,
+      "bit_depth": 0,
+      "color_count": 0,
+      "hotspot": [
+        0,
+        0
+      ],
+      "hashes": {},
+      "perceived_hashes": {},
+      "entropy": 0.0
+    },
+    {
+      "index": 2,
+      "kind": "unknown",
+      "offset": 0,
+      "length": 0,
+      "width": 256,
+      "height": 256,
+      "bit_depth": 0,
+      "color_count": 0,
+      "hotspot": [
+        0,
+        0
+      ],
+      "hashes": {},
+      "perceived_hashes": {},
+      "entropy": 0.0
+    }
+  ],
+  "hashes": {
+    "sha256": "d65cc35a3a9c5e1bee167284dc18f86ceaeed4f2beb9bef8e3933d501c0ccbc6",
+    "sha512": "b00c6e86daecf2389ed9dfc7cfcd320221fa69fa2fb5819850033a241959840c6d06a5615116d2484202feb118705753a9b78ae965a50b6d12b768e5536a21d9",
+    "sha1": "a26d668bff0c4440b3f3ff179fd4814fb296a252",
+    "md5": "aa53bb824c37b00039972aa0df4597e5",
+    "mmh3_shodan_fofa_signed": 134497693,
+    "mmh3_shodan_fofa_unsigned": 134497693,
+    "mmh3_raw_signed": 126940583,
+    "mmh3_raw_unsigned": 126940583
+  },
+  "findings": [
+    {
+      "id": "04d99cc60081",
+      "analyzer": "container",
+      "finding_type": "ico_anomaly",
+      "headline": "The ICO container has a structural problem",
+      "description": "Out-of-bounds read while reading resource 0 (declared offset 0x16, size 0x428): need 0x16..0x43E, file is 0x178",
+      "severity": "Medium",
+      "confidence": "Medium",
+      "detection": "detected",
+      "offset": null,
+      "length": null,
+      "resource_index": null,
+      "evidence": [
+        "Out-of-bounds read while reading resource 0 (declared offset 0x16, size 0x428): need 0x16..0x43E, file is 0x178"
+      ],
+      "extracted": null,
+      "recommendation": null,
+      "tags": [
+        "container",
+        "ico"
+      ]
+    },
+    {
+      "id": "920803ad32c3",
+      "analyzer": "container",
+      "finding_type": "ico_anomaly",
+      "headline": "The ICO container has a structural problem",
+      "description": "Entry 0: declared size 0x428 exceeds EOF; recovered 354 bytes (truncated).",
+      "severity": "Low",
+      "confidence": "High",
+      "detection": "detected",
+      "offset": null,
+      "length": null,
+      "resource_index": null,
+      "evidence": [
+        "Entry 0: declared size 0x428 exceeds EOF; recovered 354 bytes (truncated)."
+      ],
+      "extracted": null,
+      "recommendation": null,
+      "tags": [
+        "container",
+        "ico"
+      ]
+    },
+    {
+      "id": "ab60b58a90e3",
+      "analyzer": "container",
+      "finding_type": "ico_anomaly",
+      "headline": "The ICO container has a structural problem",
+      "description": "Out-of-bounds read while reading resource 1 (declared offset 0x200001, size 0x20): need 0x200001..0x200021, file is 0x178",
+      "severity": "Medium",
+      "confidence": "Medium",
+      "detection": "detected",
+      "offset": null,
+      "length": null,
+      "resource_index": null,
+      "evidence": [
+        "Out-of-bounds read while reading resource 1 (declared offset 0x200001, size 0x20): need 0x200001..0x200021, file is 0x178"
+      ],
+      "extracted": null,
+      "recommendation": null,
+      "tags": [
+        "container",
+        "ico"
+      ]
+    },
+    {
+      "id": "848314472271",
+      "analyzer": "container",
+      "finding_type": "ico_anomaly",
+      "headline": "The ICO container has a structural problem",
+      "description": "Entry 1: offset 0x200001 is past EOF; resource is empty.",
+      "severity": "Medium",
+      "confidence": "Medium",
+      "detection": "detected",
+      "offset": null,
+      "length": null,
+      "resource_index": null,
+      "evidence": [
+        "Entry 1: offset 0x200001 is past EOF; resource is empty."
+      ],
+      "extracted": null,
+      "recommendation": null,
+      "tags": [
+        "container",
+        "ico"
+      ]
+    },
+    {
+      "id": "9acfe1622759",
+      "analyzer": "container",
+      "finding_type": "ico_anomaly",
+      "headline": "The ICO container has a structural problem",
+      "description": "Gap of 22 bytes between resources at 0x0..0x16.",
+      "severity": "Low",
+      "confidence": "Medium",
+      "detection": "detected",
+      "offset": null,
+      "length": null,
+      "resource_index": null,
+      "evidence": [
+        "Gap of 22 bytes between resources at 0x0..0x16."
+      ],
+      "extracted": null,
+      "recommendation": null,
+      "tags": [
+        "container",
+        "ico"
+      ]
+    },
+    {
+      "id": "aff83553e145",
+      "analyzer": "container",
+      "finding_type": "ico_anomaly",
+      "headline": "The ICO container has a structural problem",
+      "description": "Gap of 2096067 bytes between resources at 0x43E..0x200001.",
+      "severity": "Low",
+      "confidence": "Medium",
+      "detection": "detected",
+      "offset": null,
+      "length": null,
+      "resource_index": null,
+      "evidence": [
+        "Gap of 2096067 bytes between resources at 0x43E..0x200001."
+      ],
+      "extracted": null,
+      "recommendation": null,
+      "tags": [
+        "container",
+        "ico"
+      ]
+    },
+    {
+      "id": "f60de9752e35",
+      "analyzer": "image_analysis",
+      "finding_type": "decode_failure",
+      "headline": "This image resource could not be decoded",
+      "description": "Resource 0 (bmp) failed to decode with Pillow: image file is truncated (58 bytes not processed). Corrupted image data or a non-image payload disguised as an icon entry is a strong anomaly.",
+      "severity": "High",
+      "confidence": "High",
+      "detection": "suspicious",
+      "offset": 22,
+      "length": 1064,
+      "resource_index": 0,
+      "evidence": [
+        "error=image file is truncated (58 bytes not processed)"
+      ],
+      "extracted": null,
+      "recommendation": "Carve the resource and identify its true format.",
+      "tags": [
+        "image",
+        "decode",
+        "corruption"
+      ]
+    },
+    {
+      "id": "fffd74efcd8e",
+      "analyzer": "image_analysis",
+      "finding_type": "decode_failure",
+      "headline": "This image resource could not be decoded",
+      "description": "Resource 1 (unknown) failed to decode with Pillow: cannot identify image file <_io.BytesIO object>. Corrupted image data or a non-image payload disguised as an icon entry is a strong anomaly.",
+      "severity": "High",
+      "confidence": "High",
+      "detection": "suspicious",
+      "offset": 2097153,
+      "length": 32,
+      "resource_index": 1,
+      "evidence": [
+        "error=cannot identify image file <_io.BytesIO object>"
+      ],
+      "extracted": null,
+      "recommendation": "Carve the resource and identify its true format.",
+      "tags": [
+        "image",
+        "decode",
+        "corruption"
+      ]
+    },
+    {
+      "id": "bd600767c032",
+      "analyzer": "image_analysis",
+      "finding_type": "decode_failure",
+      "headline": "This image resource could not be decoded",
+      "description": "Resource 2 (unknown) failed to decode with Pillow: cannot identify image file <_io.BytesIO object>. Corrupted image data or a non-image payload disguised as an icon entry is a strong anomaly.",
+      "severity": "High",
+      "confidence": "High",
+      "detection": "suspicious",
+      "offset": 0,
+      "length": 0,
+      "resource_index": 2,
+      "evidence": [
+        "error=cannot identify image file <_io.BytesIO object>"
+      ],
+      "extracted": null,
+      "recommendation": "Carve the resource and identify its true format.",
+      "tags": [
+        "image",
+        "decode",
+        "corruption"
+      ]
+    }
+  ],
+  "signature_hits": [
+    {
+      "name": "ICO/CUR container",
+      "offset": 0,
+      "length": 4,
+      "confidence": "Very High",
+      "mime": "image/x-icon",
+      "note": "type=1, count=3, first=16x16, depth=32",
+      "hex_preview": "00 00 01 00 03 00 10 10 00 00 01 00"
+    }
+  ],
+  "strings_summary": {
+    "total_strings": 0,
+    "ascii_strings": 0,
+    "utf16le_strings": 0,
+    "by_category": {},
+    "samples": {}
+  },
+  "entropy": {
+    "file_entropy": 4.7194,
+    "peak_window": 4.5304,
+    "mean_window": 4.5304,
+    "window_size": 256,
+    "hotspots": [],
+    "per_resource": [
+      {
+        "index": 0,
+        "kind": "bmp",
+        "offset": 22,
+        "length": 1064,
+        "entropy": 4.7043
+      },
+      {
+        "index": 1,
+        "kind": "unknown",
+        "offset": 2097153,
+        "length": 32,
+        "entropy": 0.0
+      },
+      {
+        "index": 2,
+        "kind": "unknown",
+        "offset": 0,
+        "length": 0,
+        "entropy": 0.0
+      }
+    ]
+  },
+  "metadata": {
+    "per_resource": [
+      {
+        "index": 0,
+        "kind": "bmp",
+        "bmp": {
+          "width": 16,
+          "height": 32,
+          "real_height": 16,
+          "bit_depth": 32,
+          "compression": 0,
+          "colors_used": 0,
+          "header_size": 40,
+          "anomalies": []
+        },
+        "pillow": {
+          "format": "DIB",
+          "mode": "RGB",
+          "size": [
+            16,
+            32
+          ],
+          "info_keys": [
+            "dpi",
+            "compression"
+          ],
+          "info": {
+            "compression": 0
+          }
+        }
+      },
+      {
+        "index": 1,
+        "kind": "unknown"
+      },
+      {
+        "index": 2,
+        "kind": "unknown"
+      }
+    ]
+  },
+  "steganography": {
+    "per_resource": [
+      {
+        "index": 0,
+        "kind": "bmp",
+        "decode_error": "image file is truncated (58 bytes not processed)"
+      },
+      {
+        "index": 1,
+        "kind": "unknown"
+      },
+      {
+        "index": 2,
+        "kind": "unknown"
+      }
+    ]
+  },
+  "image_analysis": {
+    "per_resource": [
+      {
+        "index": 0,
+        "kind": "bmp",
+        "declared_size": [
+          16,
+          16
+        ],
+        "decode_error": "image file is truncated (58 bytes not processed)"
+      },
+      {
+        "index": 1,
+        "kind": "unknown",
+        "declared_size": [
+          40,
+          256
+        ],
+        "decode_error": "cannot identify image file <_io.BytesIO object>"
+      },
+      {
+        "index": 2,
+        "kind": "unknown",
+        "declared_size": [
+          256,
+          256
+        ],
+        "decode_error": "cannot identify image file <_io.BytesIO object>"
+      }
+    ]
+  },
+  "indicators": {
+    "checked": [],
+    "matches": []
+  },
+  "risk_assessment": {
+    "overall_severity": "Critical",
+    "weighted_score": 99,
+    "confidence_weighted_score": 77.15,
+    "findings_by_severity": {
+      "Medium": 3,
+      "Low": 3,
+      "High": 3
+    },
+    "findings_by_analyzer": {
+      "container": {
+        "Medium": 3,
+        "Low": 3
+      },
+      "image_analysis": {
+        "High": 3
+      }
+    },
+    "total_findings": 9,
+    "narrative": "CRITICAL risk: at least one finding meets the highest severity threshold. Treat the file as hostile until proven otherwise. Distribution: 0 critical, 3 high, 3 medium, 3 low, 0 informational findings. Remember: hashes establish equality with a reference, not authenticity. Heuristics are heuristics. A clean report is not a clean bill of health."
+  },
+  "correlation_notes": [
+    "CORRELATION: no high-confidence cross-analyzer patterns observed. This does not mean the file is clean — only that no single compound indicator fired."
+  ],
+  "config": "__PARITY_IGNORE__",
+  "errors": []
+}

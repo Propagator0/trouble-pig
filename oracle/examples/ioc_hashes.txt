@@ -1,0 +1,5 @@
+# Sample hash IOC list. One digest per line. "#" comments and blanks ignored.
+# Format: "algorithm:hash" or bare hash (assumed sha256).
+# Example (all zeros, deliberately non-malicious):
+0000000000000000000000000000000000000000000000000000000000000000
+sha1:0000000000000000000000000000000000000000

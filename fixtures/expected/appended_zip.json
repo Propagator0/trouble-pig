@@ -1,0 +1,330 @@
+{
+  "schema_version": "sigil/1",
+  "report_id": "__PARITY_IGNORE__",
+  "environment": "__PARITY_IGNORE__",
+  "source": "appended_zip.ico",
+  "started_at": "__PARITY_IGNORE__",
+  "finished_at": "__PARITY_IGNORE__",
+  "file_identity": {
+    "filename": "appended_zip.ico",
+    "size": 1242,
+    "detected_format": "ico",
+    "declared_extension": ".ico",
+    "mime_by_extension": "image/x-icon",
+    "mime_by_magic": "image/x-icon",
+    "is_polyglot_suspect": false,
+    "sniff_confidence": "high"
+  },
+  "container": {
+    "detected": true,
+    "kind": "ico",
+    "header": {
+      "reserved": 0,
+      "type": 1,
+      "count": 1
+    },
+    "anomalies": [
+      "156 trailing bytes after last declared resource (ends 0x43E, file is 0x4DA). Trailing data is a common place to smuggle appended payloads."
+    ],
+    "gaps": [],
+    "overlaps": [],
+    "trailing_bytes": 156,
+    "truncated": false
+  },
+  "resources": [
+    {
+      "index": 0,
+      "kind": "bmp",
+      "offset": 22,
+      "length": 1064,
+      "width": 16,
+      "height": 16,
+      "bit_depth": 32,
+      "color_count": 0,
+      "hotspot": [
+        0,
+        0
+      ],
+      "hashes": {
+        "sha256": "83474a85b2adc75ed312393e2529e47eae8421bba13aeeceb4bc8a70e8f6ef9a",
+        "sha512": "ed26c70d759fe1bd6a1a7b9b07a9c7a8c29d205af976a0699ab9344af377f273e0322679c12af9c3b59ef51db14da95c0496f6b44c11c99360945f4924ba1e05",
+        "sha1": "6c41c552a28804ccc075608f32a358ff113b90fc",
+        "md5": "82695a70ec0391b08cae90e9f05dfa67"
+      },
+      "perceived_hashes": {
+        "sha256": "fd150faa4bb36f63ecd4a3f2578a61cca4b026b781912339c196fd1ca304f763",
+        "sha512": "df2b2ee25aa79f972c59052a262bcab5697d5928fa49104fd34b7989aa4b3b83001ec7e174c3208007cbda1ab3107a4fd7d3e0b9e7a93af60786c5a360524040",
+        "sha1": "1eb74969d2d953ae900fdee8df07e95bf8911581",
+        "md5": "cc723970e48bed2a12bb249aada8e6da"
+      },
+      "entropy": 4.955205588260533
+    }
+  ],
+  "hashes": {
+    "sha256": "63e9d68cfb8bca070f7744a3f887aa3c831ed645488f3cf04fb9c5aa8c72745d",
+    "sha512": "4d5daa54e752d7735dabc83b11d572d804da7951d04cc0a7743df92d5f4f54856ee4a10fc7f1addce50be248272a68f01b6d3b8233a289ebe1c913dbeeedb65d",
+    "sha1": "cacd5cc8597db30fbf4b69654099e4ff79732b22",
+    "md5": "a3a6f6aa138746d890cd2b332777a30a",
+    "mmh3_shodan_fofa_signed": 751346083,
+    "mmh3_shodan_fofa_unsigned": 751346083,
+    "mmh3_raw_signed": -370244024,
+    "mmh3_raw_unsigned": 3924723272
+  },
+  "findings": [
+    {
+      "id": "dfe8557fc16b",
+      "analyzer": "container",
+      "finding_type": "ico_anomaly",
+      "headline": "The ICO container has a structural problem",
+      "description": "156 trailing bytes after last declared resource (ends 0x43E, file is 0x4DA). Trailing data is a common place to smuggle appended payloads.",
+      "severity": "Medium",
+      "confidence": "Medium",
+      "detection": "detected",
+      "offset": null,
+      "length": null,
+      "resource_index": null,
+      "evidence": [
+        "156 trailing bytes after last declared resource (ends 0x43E, file is 0x4DA). Trailing data is a common place to smuggle appended payloads."
+      ],
+      "extracted": null,
+      "recommendation": null,
+      "tags": [
+        "container",
+        "ico"
+      ]
+    },
+    {
+      "id": "1758ebb00b1d",
+      "analyzer": "signatures",
+      "finding_type": "embedded_signature",
+      "headline": "A file signature for another format was found inside this file",
+      "description": "Embedded ZIP archive (LFH) signature detected at offset 0x43E. An embedded executable/archive inside an icon is highly unusual and may indicate an appended or smuggled payload.",
+      "severity": "High",
+      "confidence": "High",
+      "detection": "detected",
+      "offset": 1086,
+      "length": 4,
+      "resource_index": null,
+      "evidence": [
+        "50 4b 03 04 14 00 00 00 08 00 77 a0",
+        "mime=application/zip",
+        "version=20, filename_len=11"
+      ],
+      "extracted": null,
+      "recommendation": "Carve bytes from this offset and analyze the embedded object in isolation.",
+      "tags": [
+        "embedded",
+        "signature",
+        "zip_archive_(lfh)"
+      ]
+    },
+    {
+      "id": "e8f7cecb7d8b",
+      "analyzer": "strings",
+      "finding_type": "suspicious_keyword_strings",
+      "headline": "Found 2 suspicious keyword strings. Top samples (truncated): 0x45C: 'payload.txt",
+      "description": "Found 2 suspicious keyword strings. Top samples (truncated): 0x45C: 'payload.txt'; 0x4B9: 'payload.txtPK'",
+      "severity": "Medium",
+      "confidence": "High",
+      "detection": "detected",
+      "offset": null,
+      "length": null,
+      "resource_index": null,
+      "evidence": [
+        "count=2",
+        "0x45C: 'payload.txt'; 0x4B9: 'payload.txtPK'"
+      ],
+      "extracted": null,
+      "recommendation": "Trace each hit's offset; extract the surrounding context to determine intent.",
+      "tags": [
+        "strings",
+        "suspicious_keyword"
+      ]
+    }
+  ],
+  "signature_hits": [
+    {
+      "name": "ICO/CUR container",
+      "offset": 0,
+      "length": 4,
+      "confidence": "Very High",
+      "mime": "image/x-icon",
+      "note": "type=1, count=1, first=16x16, depth=32",
+      "hex_preview": "00 00 01 00 01 00 10 10 00 00 01 00"
+    },
+    {
+      "name": "ZIP archive (LFH)",
+      "offset": 1086,
+      "length": 4,
+      "confidence": "High",
+      "mime": "application/zip",
+      "note": "version=20, filename_len=11",
+      "hex_preview": "50 4b 03 04 14 00 00 00 08 00 77 a0"
+    }
+  ],
+  "strings_summary": {
+    "total_strings": 2,
+    "ascii_strings": 4,
+    "utf16le_strings": 0,
+    "by_category": {
+      "domain": 2,
+      "suspicious_keyword": 2
+    },
+    "samples": {
+      "domain": [
+        {
+          "offset": 1116,
+          "text": "payload.txt",
+          "length": 11
+        },
+        {
+          "offset": 1209,
+          "text": "payload.txtPK",
+          "length": 13
+        }
+      ],
+      "suspicious_keyword": [
+        {
+          "offset": 1116,
+          "text": "payload.txt",
+          "length": 11
+        },
+        {
+          "offset": 1209,
+          "text": "payload.txtPK",
+          "length": 13
+        }
+      ]
+    }
+  },
+  "entropy": {
+    "file_entropy": 5.2254,
+    "peak_window": 5.0709,
+    "mean_window": 4.6387,
+    "window_size": 256,
+    "hotspots": [],
+    "per_resource": [
+      {
+        "index": 0,
+        "kind": "bmp",
+        "offset": 22,
+        "length": 1064,
+        "entropy": 4.9552
+      }
+    ]
+  },
+  "metadata": {
+    "per_resource": [
+      {
+        "index": 0,
+        "kind": "bmp",
+        "bmp": {
+          "width": 16,
+          "height": 32,
+          "real_height": 16,
+          "bit_depth": 32,
+          "compression": 0,
+          "colors_used": 0,
+          "header_size": 40,
+          "anomalies": []
+        },
+        "pillow": {
+          "format": "DIB",
+          "mode": "RGB",
+          "size": [
+            16,
+            32
+          ],
+          "info_keys": [
+            "dpi",
+            "compression"
+          ],
+          "info": {
+            "compression": 0
+          }
+        }
+      }
+    ]
+  },
+  "steganography": {
+    "per_resource": [
+      {
+        "index": 0,
+        "kind": "bmp",
+        "mode": "RGB",
+        "size": [
+          16,
+          16
+        ],
+        "channels": {
+          "R": {
+            "lsb_mean": 0.0,
+            "lsb_uniform": false
+          },
+          "G": {
+            "lsb_mean": 0.0,
+            "lsb_uniform": false
+          },
+          "B": {
+            "lsb_mean": 0.0,
+            "lsb_uniform": false
+          }
+        },
+        "findings": []
+      }
+    ]
+  },
+  "image_analysis": {
+    "per_resource": [
+      {
+        "index": 0,
+        "kind": "bmp",
+        "declared_size": [
+          16,
+          16
+        ],
+        "format": "BMP",
+        "mode": "RGB",
+        "actual_size": [
+          16,
+          16
+        ],
+        "aspect_ratio": 1.0,
+        "has_transparency": false,
+        "unique_colors": 0,
+        "decoded_pixel_hash": "a69e8e9826cfde69315893062eb82ba4ebf8157c730d4fdf9c7b276ba45a270b"
+      }
+    ]
+  },
+  "indicators": {
+    "checked": [],
+    "matches": []
+  },
+  "risk_assessment": {
+    "overall_severity": "High",
+    "weighted_score": 38,
+    "confidence_weighted_score": 30.5,
+    "findings_by_severity": {
+      "Medium": 2,
+      "High": 1
+    },
+    "findings_by_analyzer": {
+      "container": {
+        "Medium": 1
+      },
+      "signatures": {
+        "High": 1
+      },
+      "strings": {
+        "Medium": 1
+      }
+    },
+    "total_findings": 3,
+    "narrative": "HIGH risk: one or more findings indicate significant anomalies. Investigate before rendering or distributing. Distribution: 0 critical, 1 high, 2 medium, 0 low, 0 informational findings. Remember: hashes establish equality with a reference, not authenticity. Heuristics are heuristics. A clean report is not a clean bill of health."
+  },
+  "correlation_notes": [
+    "CORRELATION: no high-confidence cross-analyzer patterns observed. This does not mean the file is clean — only that no single compound indicator fired."
+  ],
+  "config": "__PARITY_IGNORE__",
+  "errors": []
+}

@@ -1,0 +1,259 @@
+{
+  "schema_version": "sigil/1",
+  "report_id": "__PARITY_IGNORE__",
+  "environment": "__PARITY_IGNORE__",
+  "source": "bad_png_crc.ico",
+  "started_at": "__PARITY_IGNORE__",
+  "finished_at": "__PARITY_IGNORE__",
+  "file_identity": {
+    "filename": "bad_png_crc.ico",
+    "size": 130,
+    "detected_format": "ico",
+    "declared_extension": ".ico",
+    "mime_by_extension": "image/x-icon",
+    "mime_by_magic": "image/x-icon",
+    "is_polyglot_suspect": false,
+    "sniff_confidence": "high"
+  },
+  "container": {
+    "detected": true,
+    "kind": "ico",
+    "header": {
+      "reserved": 0,
+      "type": 1,
+      "count": 1
+    },
+    "anomalies": [],
+    "gaps": [],
+    "overlaps": [],
+    "trailing_bytes": 0,
+    "truncated": false
+  },
+  "resources": [
+    {
+      "index": 0,
+      "kind": "png",
+      "offset": 22,
+      "length": 108,
+      "width": 32,
+      "height": 32,
+      "bit_depth": 32,
+      "color_count": 0,
+      "hotspot": [
+        0,
+        0
+      ],
+      "hashes": {
+        "sha256": "19e457fa46a579fc43fdd02c58773ac649ff61aeae0e6f83fb4d455598993527",
+        "sha512": "8ba14f82cb9042a7f936199bb41bd79e6ff212bcb003e88d094613f87a2fa65daee91c88985656e4a28260e63b91d9e124121b0eb46a09298f8d7348db7942be",
+        "sha1": "dce3931793dc259c06d1d78dbdf57030ac415871",
+        "md5": "82a5918075abea54829e8f59b78926d4"
+      },
+      "perceived_hashes": {},
+      "entropy": 4.8035155196326444
+    }
+  ],
+  "hashes": {
+    "sha256": "7548e4fde5838c804d3a3f109a4fcd4e7fb1e540d2a8c0c12c718eece153c669",
+    "sha512": "24cf183b8d06d2354c568764ae56f38e71a5154874b12e2dfdd61c0d06b149c917e05c517b54c3b0be84d47b3c72552c30f98052041da7cc56a49355f84449ff",
+    "sha1": "ac52876b95650ce26ed0607ca74958944c895bc4",
+    "md5": "1e7f68ba2cda8520d14cc4d3706feb7b",
+    "mmh3_shodan_fofa_signed": -2058800768,
+    "mmh3_shodan_fofa_unsigned": 2236166528,
+    "mmh3_raw_signed": -884136006,
+    "mmh3_raw_unsigned": 3410831290
+  },
+  "findings": [
+    {
+      "id": "060f5d716d9b",
+      "analyzer": "metadata",
+      "finding_type": "png_bad_crc",
+      "headline": "A PNG chunk has a corrupted checksum",
+      "description": "PNG chunk 'IHDR' at 0x1E in resource 0 has an invalid CRC. Tampering or a buggy encoder are the usual causes.",
+      "severity": "Medium",
+      "confidence": "Very High",
+      "detection": "detected",
+      "offset": 30,
+      "length": 13,
+      "resource_index": 0,
+      "evidence": [
+        "chunk=IHDR"
+      ],
+      "extracted": null,
+      "recommendation": null,
+      "tags": [
+        "metadata",
+        "png",
+        "crc"
+      ]
+    },
+    {
+      "id": "abe4cc613874",
+      "analyzer": "signatures",
+      "finding_type": "embedded_signature",
+      "headline": "A file signature for another format was found inside this file",
+      "description": "Embedded PNG image signature detected at offset 0x16. An embedded executable/archive inside an icon is highly unusual and may indicate an appended or smuggled payload.",
+      "severity": "Medium",
+      "confidence": "Very High",
+      "detection": "detected",
+      "offset": 22,
+      "length": 8,
+      "resource_index": null,
+      "evidence": [
+        "89 50 4e 47 0d 0a 1a 0a 00 00 00 0d 49 48 44 52",
+        "mime=image/png",
+        "PNG signature"
+      ],
+      "extracted": null,
+      "recommendation": "Carve bytes from this offset and analyze the embedded object in isolation.",
+      "tags": [
+        "embedded",
+        "signature",
+        "png_image"
+      ]
+    },
+    {
+      "id": "a10202d0c5f9",
+      "analyzer": "image_analysis",
+      "finding_type": "decode_failure",
+      "headline": "This image resource could not be decoded",
+      "description": "Resource 0 (png) failed to decode with Pillow: cannot identify image file <_io.BytesIO object>. Corrupted image data or a non-image payload disguised as an icon entry is a strong anomaly.",
+      "severity": "High",
+      "confidence": "High",
+      "detection": "suspicious",
+      "offset": 22,
+      "length": 108,
+      "resource_index": 0,
+      "evidence": [
+        "error=cannot identify image file <_io.BytesIO object>"
+      ],
+      "extracted": null,
+      "recommendation": "Carve the resource and identify its true format.",
+      "tags": [
+        "image",
+        "decode",
+        "corruption"
+      ]
+    }
+  ],
+  "signature_hits": [
+    {
+      "name": "PNG image",
+      "offset": 22,
+      "length": 8,
+      "confidence": "Very High",
+      "mime": "image/png",
+      "note": "PNG signature",
+      "hex_preview": "89 50 4e 47 0d 0a 1a 0a 00 00 00 0d 49 48 44 52"
+    }
+  ],
+  "strings_summary": {
+    "total_strings": 0,
+    "ascii_strings": 4,
+    "utf16le_strings": 0,
+    "by_category": {},
+    "samples": {}
+  },
+  "entropy": {
+    "file_entropy": 4.5342,
+    "peak_window": 4.5342,
+    "mean_window": 4.5342,
+    "window_size": 256,
+    "hotspots": [],
+    "per_resource": [
+      {
+        "index": 0,
+        "kind": "png",
+        "offset": 22,
+        "length": 108,
+        "entropy": 4.8035
+      }
+    ]
+  },
+  "metadata": {
+    "per_resource": [
+      {
+        "index": 0,
+        "kind": "png",
+        "png": {
+          "ihdr": {
+            "width": 32,
+            "height": 32,
+            "bit_depth": 8,
+            "color_type": 6,
+            "compression": 0,
+            "filter": 0,
+            "interlace": 0,
+            "offset": 30,
+            "chunk_index": 0
+          },
+          "chunk_count": 3,
+          "chunk_names": [
+            "IHDR",
+            "IDAT",
+            "IEND"
+          ],
+          "trailing_bytes": 0,
+          "text_chunks": [],
+          "anomalies": [
+            "PNG chunk 'IHDR' at 0x1E has a bad CRC (stored 0x8c7a7af4, computed 0x737a7af4). This can indicate tampering or a buggy encoder."
+          ]
+        },
+        "pillow_error": "cannot identify image file <_io.BytesIO object at 0x7fa26816ee30>"
+      }
+    ]
+  },
+  "steganography": {
+    "per_resource": [
+      {
+        "index": 0,
+        "kind": "png",
+        "decode_error": "cannot identify image file <_io.BytesIO object at 0x7fa26816ee30>"
+      }
+    ]
+  },
+  "image_analysis": {
+    "per_resource": [
+      {
+        "index": 0,
+        "kind": "png",
+        "declared_size": [
+          32,
+          32
+        ],
+        "decode_error": "cannot identify image file <_io.BytesIO object>"
+      }
+    ]
+  },
+  "indicators": {
+    "checked": [],
+    "matches": []
+  },
+  "risk_assessment": {
+    "overall_severity": "High",
+    "weighted_score": 38,
+    "confidence_weighted_score": 35.0,
+    "findings_by_severity": {
+      "Medium": 2,
+      "High": 1
+    },
+    "findings_by_analyzer": {
+      "metadata": {
+        "Medium": 1
+      },
+      "signatures": {
+        "Medium": 1
+      },
+      "image_analysis": {
+        "High": 1
+      }
+    },
+    "total_findings": 3,
+    "narrative": "HIGH risk: one or more findings indicate significant anomalies. Investigate before rendering or distributing. Distribution: 0 critical, 1 high, 2 medium, 0 low, 0 informational findings. Remember: hashes establish equality with a reference, not authenticity. Heuristics are heuristics. A clean report is not a clean bill of health."
+  },
+  "correlation_notes": [
+    "CORRELATION: no high-confidence cross-analyzer patterns observed. This does not mean the file is clean — only that no single compound indicator fired."
+  ],
+  "config": "__PARITY_IGNORE__",
+  "errors": []
+}

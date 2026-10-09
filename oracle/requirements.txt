@@ -1,0 +1,9 @@
+Pillow>=10.0
+rich>=13.0
+click>=8.1
+Jinja2>=3.1
+PyYAML>=6.0
+numpy>=1.24
+mmh3>=4.0
+# Optional but recommended:
+# yara-python>=4.3

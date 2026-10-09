@@ -1,0 +1,109 @@
+{
+  "schema_version": "sigil/1",
+  "report_id": "__PARITY_IGNORE__",
+  "environment": "__PARITY_IGNORE__",
+  "source": "corrupted_header.ico",
+  "started_at": "__PARITY_IGNORE__",
+  "finished_at": "__PARITY_IGNORE__",
+  "file_identity": {
+    "filename": "corrupted_header.ico",
+    "size": 1086,
+    "detected_format": "unknown",
+    "declared_extension": ".ico",
+    "mime_by_extension": "image/x-icon",
+    "mime_by_magic": "application/octet-stream",
+    "is_polyglot_suspect": false,
+    "sniff_confidence": "low"
+  },
+  "container": {
+    "detected": false,
+    "kind": null
+  },
+  "resources": [],
+  "hashes": {
+    "sha256": "6ae7435141a87130cb6accafb0c013639bcfe8d5590ffcb16d25ec94f5af1996",
+    "sha512": "11cc03e4983be51cae221dda54d33ae2559f1de61c3c53aa1c2e2d884f4c74d9480b05004d52ea5a6fc91586ee6f5df9aa65f4551a9578e1311ca1441702f21c",
+    "sha1": "35280b4bd4a716859359f128ca47f7ff2c4f7a3d",
+    "md5": "0e6af22667e2f2d19179858f6318dd5b",
+    "mmh3_shodan_fofa_signed": 1771637536,
+    "mmh3_shodan_fofa_unsigned": 1771637536,
+    "mmh3_raw_signed": -1578482197,
+    "mmh3_raw_unsigned": 2716485099
+  },
+  "findings": [
+    {
+      "id": "9f0fa2701e76",
+      "analyzer": "identification",
+      "finding_type": "unrecognized_magic_for_icon_extension",
+      "headline": "This file has an icon extension but does not contain icon data",
+      "description": "File carries the '.ico' extension but its magic bytes do not match any known icon/container signature. May be a mislabeled file, a corrupted icon, or a deliberately obfuscated payload.",
+      "severity": "High",
+      "confidence": "Medium",
+      "detection": "suspicious",
+      "offset": null,
+      "length": null,
+      "resource_index": null,
+      "evidence": [
+        "magic=ff 00 01 00 01 00 10 10 00 00 01 00 20 00 28 04"
+      ],
+      "extracted": null,
+      "recommendation": "Inspect raw bytes; do not render or open with icon tooling.",
+      "tags": [
+        "magic",
+        "mismatch"
+      ]
+    }
+  ],
+  "signature_hits": [],
+  "strings_summary": {
+    "total_strings": 0,
+    "ascii_strings": 0,
+    "utf16le_strings": 0,
+    "by_category": {},
+    "samples": {}
+  },
+  "entropy": {
+    "file_entropy": 4.9676,
+    "peak_window": 4.5878,
+    "mean_window": 4.5769,
+    "window_size": 256,
+    "hotspots": [],
+    "per_resource": []
+  },
+  "metadata": {
+    "per_resource": [],
+    "note": "Not an ICO container"
+  },
+  "steganography": {
+    "per_resource": [],
+    "note": "No container or Pillow unavailable"
+  },
+  "image_analysis": {
+    "per_resource": [],
+    "note": "Not an ICO container"
+  },
+  "indicators": {
+    "checked": [],
+    "matches": []
+  },
+  "risk_assessment": {
+    "overall_severity": "High",
+    "weighted_score": 20,
+    "confidence_weighted_score": 13.0,
+    "findings_by_severity": {
+      "High": 1
+    },
+    "findings_by_analyzer": {
+      "identification": {
+        "High": 1
+      }
+    },
+    "total_findings": 1,
+    "narrative": "HIGH risk: one or more findings indicate significant anomalies. Investigate before rendering or distributing. Distribution: 0 critical, 1 high, 0 medium, 0 low, 0 informational findings. Remember: hashes establish equality with a reference, not authenticity. Heuristics are heuristics. A clean report is not a clean bill of health."
+  },
+  "correlation_notes": [
+    "CORRELATION: no high-confidence cross-analyzer patterns observed. This does not mean the file is clean — only that no single compound indicator fired."
+  ],
+  "config": "__PARITY_IGNORE__",
+  "errors": []
+}

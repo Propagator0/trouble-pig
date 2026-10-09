@@ -1,0 +1,7 @@
+npm notice run @mfy/web@0.2.0 dev
+npm notice run vite
+
+  VITE v6.4.4  ready in 552 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://10.30.15.151:5173/
